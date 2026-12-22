@@ -46,7 +46,7 @@ De namen van de back-upentiteiten hangen af van de taal van je installatie. Nede
 
 ## Goed om te weten
 
-- Wat er getest is, staat in [TESTSTATUS.md](TESTSTATUS.md). Er is niet getest met echte apparaten.
+- Wat er getest is, staat in [TESTSTATUS.md](TESTSTATUS.md). Labproject 1 en 7 zijn ook met echte apparaten getest, de rest niet.
 - De lekkagemelding is een hulpmiddel, geen gecertificeerd alarm.
 - Zet nooit wachtwoorden, tokens of je adres in een bestand dat je deelt.
 
