@@ -1,0 +1,37 @@
+# Smart Revolutions - Home Assistant van A tot Z
+# Labproject 2: Welterusten (script)
+# Versie 0.6 (22-12-2026), Home Assistant 2026.12. Teststatus: zie TESTSTATUS.md
+# Fictieve entiteit-ID's: vervang ze door die van jezelf.
+alias: Welterusten
+description: >-
+  Zet alles met het label Welterusten uit, meldt wat er nog openstaat
+  en laat het ganglicht nog drie minuten zacht branden.
+mode: single
+sequence:
+  - action: light.turn_on
+    target:
+      entity_id: light.lamp_gang
+    data:
+      brightness_pct: 20
+  - action: homeassistant.turn_off
+    target:
+      label_id: welterusten
+  - if:
+      - condition: or
+        conditions:
+          - condition: state
+            entity_id: binary_sensor.voordeur
+            state: "on"
+          - condition: state
+            entity_id: binary_sensor.raam_slaapkamer
+            state: "on"
+    then:
+      - action: notify.mobile_app_telefoon
+        data:
+          title: Nog even kijken
+          message: De voordeur of het slaapkamerraam staat nog open.
+  - delay:
+      minutes: 3
+  - action: light.turn_off
+    target:
+      entity_id: light.lamp_gang

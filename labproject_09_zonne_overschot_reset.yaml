@@ -1,0 +1,14 @@
+# Smart Revolutions - Home Assistant van A tot Z
+# Labproject 9: Zonmelding elke nacht vrijgeven
+# Versie 0.6 (22-12-2026), Home Assistant 2026.12. Teststatus: zie TESTSTATUS.md
+# Fictieve entiteit-ID's: vervang ze door die van jezelf.
+alias: Zonmelding vrijgeven
+description: Zet de schakelaar elke nacht terug, zodat er weer een melding mag komen.
+mode: single
+triggers:
+  - trigger: time
+    at: "00:05:00"
+actions:
+  - action: input_boolean.turn_off
+    target:
+      entity_id: input_boolean.zonmelding_verstuurd

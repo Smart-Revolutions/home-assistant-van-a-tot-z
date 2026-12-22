@@ -1,0 +1,34 @@
+# Smart Revolutions - Home Assistant van A tot Z
+# Labproject 4: Batterij-overzicht
+# Versie 0.6 (22-12-2026), Home Assistant 2026.12. Teststatus: zie TESTSTATUS.md
+# Fictieve entiteit-ID's: vervang ze door die van jezelf.
+alias: Batterijen controleren
+description: >-
+  Stuurt op zaterdagochtend een lijst van batterijen onder 20 procent
+  en van batterijsensoren die niets meer melden.
+mode: single
+triggers:
+  - trigger: time
+    at: "10:00:00"
+    weekday: sat
+actions:
+  - variables:
+      lijst: >-
+        {% set ns = namespace(regels=[]) %}
+        {% for s in states.sensor
+           if s.attributes.device_class is defined
+           and s.attributes.device_class == 'battery' %}
+          {% if s.state in ['unavailable', 'unknown'] %}
+            {% set ns.regels = ns.regels + [s.name ~ ': meldt niets'] %}
+          {% elif s.state | float(100) < 20 %}
+            {% set ns.regels = ns.regels + [s.name ~ ': '
+               ~ s.state | float | round(0) | int ~ '%'] %}
+          {% endif %}
+        {% endfor %}
+        {{ ns.regels | join(', ') }}
+  - condition: template
+    value_template: "{{ lijst | trim != '' }}"
+  - action: notify.mobile_app_telefoon
+    data:
+      title: Batterijen
+      message: "{{ lijst | trim }}"

@@ -1,0 +1,31 @@
+# Smart Revolutions - Home Assistant van A tot Z
+# Labproject 10: Huis-gezondheidsdashboard (Ruwe configuratie-editor)
+# Versie 0.6 (22-12-2026), Home Assistant 2026.12. Teststatus: zie TESTSTATUS.md
+# Fictieve entiteit-ID's: vervang ze door die van jezelf.
+title: Gezondheid
+views:
+  - title: Gezondheid
+    path: gezondheid
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Vraagt aandacht
+          - type: tile
+            entity: sensor.kritieke_sensoren_stil
+          - type: tile
+            entity: sensor.batterijen_bijna_leeg
+          - type: tile
+            entity: binary_sensor.lekkage_keuken
+      - type: grid
+        cards:
+          - type: heading
+            heading: Back-up
+          - type: tile
+            name: Laatste
+            entity: sensor.backup_laatste_succesvolle_automatische_back_up
+          - type: tile
+            name: Volgende
+            entity: sensor.backup_volgende_geplande_automatische_back_up

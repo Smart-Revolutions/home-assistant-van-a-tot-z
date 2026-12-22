@@ -1,0 +1,22 @@
+# Smart Revolutions - Home Assistant van A tot Z
+# Hoofdstuk 3: Melding bij mislukte back-up
+# Versie 0.6 (22-12-2026), Home Assistant 2026.12. Teststatus: zie TESTSTATUS.md
+# Fictieve entiteit-ID's: vervang ze door die van jezelf.
+alias: Melding bij mislukte back-up
+description: Stuurt een melding als de automatische back-up mislukt.
+mode: single
+triggers:
+  - trigger: state
+    entity_id: event.backup_automatische_back_up
+conditions:
+  - condition: state
+    entity_id: event.backup_automatische_back_up
+    attribute: event_type
+    state: failed
+actions:
+  - action: notify.mobile_app_telefoon
+    data:
+      title: Back-up mislukt
+      message: >-
+        De automatische back-up van Home Assistant is mislukt.
+        Kijk bij Instellingen > Systeem > Back-ups.

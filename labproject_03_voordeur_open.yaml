@@ -1,0 +1,34 @@
+# Smart Revolutions - Home Assistant van A tot Z
+# Labproject 3: Voordeur te lang open
+# Versie 0.6 (22-12-2026), Home Assistant 2026.12. Teststatus: zie TESTSTATUS.md
+# Fictieve entiteit-ID's: vervang ze door die van jezelf.
+alias: Voordeur te lang open
+description: >-
+  Meldt dat de voordeur 5 minuten openstaat en herhaalt dat hooguit
+  twee keer, met steeds 10 minuten ertussen.
+mode: single
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.voordeur
+    to: "on"
+    for:
+      minutes: 5
+actions:
+  - repeat:
+      sequence:
+        - action: notify.mobile_app_telefoon
+          data:
+            title: Voordeur
+            message: De voordeur staat al een tijdje open.
+        - wait_for_trigger:
+            - trigger: state
+              entity_id: binary_sensor.voordeur
+              to: "off"
+          timeout:
+            minutes: 10
+          continue_on_timeout: true
+      until:
+        - condition: template
+          value_template: >-
+            {{ not is_state('binary_sensor.voordeur', 'on')
+               or repeat.index >= 3 }}

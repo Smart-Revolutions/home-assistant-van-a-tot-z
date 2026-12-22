@@ -1,0 +1,25 @@
+# Smart Revolutions - Home Assistant van A tot Z
+# Hoofdstuk 20: Waarschuwing bij een stille kritieke sensor
+# Versie 0.6 (22-12-2026), Home Assistant 2026.12. Teststatus: zie TESTSTATUS.md
+# Fictieve entiteit-ID's: vervang ze door die van jezelf.
+alias: Kritieke sensor is stil
+description: Meldt dat een sensor met het label Kritiek al een uur niets doorgeeft.
+mode: single
+triggers:
+  - trigger: state
+    entity_id: sensor.kritieke_sensoren_stil
+    not_to:
+      - "0"
+      - unavailable
+      - unknown
+    for:
+      hours: 1
+actions:
+  - action: notify.mobile_app_telefoon
+    data:
+      title: Kritieke sensor stil
+      message: >-
+        {{ label_entities('kritiek')
+           | select('is_state', ['unavailable', 'unknown'])
+           | map('state_attr', 'friendly_name')
+           | join(', ') }} geeft al een uur niets door.

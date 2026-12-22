@@ -1,0 +1,60 @@
+# Smart Revolutions - Home Assistant van A tot Z
+# Labproject 7: Lekkage met kritieke melding
+# Versie 0.6 (22-12-2026), Home Assistant 2026.12. Teststatus: zie TESTSTATUS.md
+# Fictieve entiteit-ID's: vervang ze door die van jezelf.
+alias: Lekkage gemeld
+description: >-
+  Stuurt een kritieke melding bij water en herhaalt die elke 5 minuten
+  tot het droog is, met een maximum van 12 meldingen. Waarschuwt ook als
+  een sensor een uur niets meldt.
+mode: parallel
+triggers:
+  - trigger: state
+    entity_id:
+      - binary_sensor.lekkage_keuken
+      - binary_sensor.lekkage_wasmachine
+    to: "on"
+    id: water
+  - trigger: state
+    entity_id:
+      - binary_sensor.lekkage_keuken
+      - binary_sensor.lekkage_wasmachine
+    to:
+      - unavailable
+      - unknown
+    for:
+      hours: 1
+    id: stil
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: water
+        sequence:
+          - repeat:
+              sequence:
+                - action: notify.mobile_app_telefoon
+                  data:
+                    title: LEKKAGE
+                    message: "Water gemeld: {{ trigger.to_state.name }}."
+                    data:
+                      ttl: 0
+                      priority: high
+                      channel: alarm_stream
+                      push:
+                        interruption-level: critical
+                - delay:
+                    minutes: 5
+              until:
+                - condition: template
+                  value_template: >-
+                    {{ not is_state(trigger.entity_id, 'on')
+                       or repeat.index >= 12 }}
+      - conditions:
+          - condition: trigger
+            id: stil
+        sequence:
+          - action: notify.mobile_app_telefoon
+            data:
+              title: Leksensor stil
+              message: "{{ trigger.to_state.name }} meldt al een uur niets."

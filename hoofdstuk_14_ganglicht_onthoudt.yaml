@@ -1,0 +1,49 @@
+# Smart Revolutions - Home Assistant van A tot Z
+# Hoofdstuk 14: Ganglicht dat onthoudt wie het aanzette
+# Versie 0.6 (22-12-2026), Home Assistant 2026.12. Teststatus: zie TESTSTATUS.md
+# Fictieve entiteit-ID's: vervang ze door die van jezelf.
+alias: Ganglicht bij beweging (met geheugen)
+description: >-
+  Zet het licht alleen uit als deze automatisering het zelf heeft
+  aangezet. Een lamp die iemand met de hand aandeed, blijft aan.
+mode: restart
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.beweging_gang
+    to: "on"
+conditions:
+  - condition: state
+    entity_id: sun.sun
+    state: below_horizon
+  - condition: or
+    conditions:
+      - condition: state
+        entity_id: light.lamp_gang
+        state: "off"
+      - condition: state
+        entity_id: input_boolean.ganglicht_automatisch
+        state: "on"
+actions:
+  - action: input_boolean.turn_on
+    target:
+      entity_id: input_boolean.ganglicht_automatisch
+  - action: light.turn_on
+    target:
+      entity_id: light.lamp_gang
+    data:
+      brightness_pct: 30
+  - wait_for_trigger:
+      - trigger: state
+        entity_id: binary_sensor.beweging_gang
+        to: "off"
+        for:
+          minutes: 2
+    timeout:
+      minutes: 15
+    continue_on_timeout: true
+  - action: light.turn_off
+    target:
+      entity_id: light.lamp_gang
+  - action: input_boolean.turn_off
+    target:
+      entity_id: input_boolean.ganglicht_automatisch

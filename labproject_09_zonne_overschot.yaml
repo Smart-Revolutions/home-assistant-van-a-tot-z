@@ -1,0 +1,39 @@
+# Smart Revolutions - Home Assistant van A tot Z
+# Labproject 9: Melding bij zonne-overschot
+# Versie 0.6 (22-12-2026), Home Assistant 2026.12. Teststatus: zie TESTSTATUS.md
+# Fictieve entiteit-ID's: vervang ze door die van jezelf.
+alias: Zonne-overschot
+description: >-
+  Meldt hooguit een keer per dag dat er 10 minuten lang meer dan
+  1500 watt naar het net gaat, of dat dit om 09.00 uur al zo is.
+  Negatief vermogen is teruglevering.
+mode: single
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.meter_vermogen
+    below: -1500
+    for:
+      minutes: 10
+  - trigger: time
+    at: "09:00:00"
+    id: negen
+conditions:
+  - condition: numeric_state
+    entity_id: sensor.meter_vermogen
+    below: -1500
+  - condition: time
+    after: "09:00:00"
+    before: "17:00:00"
+  - condition: state
+    entity_id: input_boolean.zonmelding_verstuurd
+    state: "off"
+actions:
+  - action: input_boolean.turn_on
+    target:
+      entity_id: input_boolean.zonmelding_verstuurd
+  - action: notify.mobile_app_telefoon
+    data:
+      title: Zon over
+      message: >-
+        Er gaat nu {{ states('sensor.meter_vermogen') | float(0) | abs
+        | round(0) }} watt naar het net. Goed moment voor de vaatwasser.

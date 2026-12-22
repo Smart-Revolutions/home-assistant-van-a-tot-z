@@ -1,0 +1,36 @@
+# Smart Revolutions - Home Assistant van A tot Z
+# Labproject 1: Ganglicht bij beweging
+# Versie 0.6 (22-12-2026), Home Assistant 2026.12. Teststatus: zie TESTSTATUS.md
+# Fictieve entiteit-ID's: vervang ze door die van jezelf.
+alias: Ganglicht bij beweging
+description: >-
+  Zet het ganglicht zacht aan bij beweging in het donker. Gaat uit na
+  2 minuten zonder beweging, of uiterlijk na 15 minuten als de sensor
+  niets meer meldt.
+mode: restart
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.beweging_gang
+    to: "on"
+conditions:
+  - condition: state
+    entity_id: sun.sun
+    state: below_horizon
+actions:
+  - action: light.turn_on
+    target:
+      entity_id: light.lamp_gang
+    data:
+      brightness_pct: 30
+  - wait_for_trigger:
+      - trigger: state
+        entity_id: binary_sensor.beweging_gang
+        to: "off"
+        for:
+          minutes: 2
+    timeout:
+      minutes: 15
+    continue_on_timeout: true
+  - action: light.turn_off
+    target:
+      entity_id: light.lamp_gang

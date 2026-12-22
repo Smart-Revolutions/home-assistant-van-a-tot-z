@@ -1,0 +1,45 @@
+# Smart Revolutions - Home Assistant van A tot Z
+# Labproject 5: Wasmachine klaar
+# Versie 0.6 (22-12-2026), Home Assistant 2026.12. Teststatus: zie TESTSTATUS.md
+# Fictieve entiteit-ID's: vervang ze door die van jezelf.
+alias: Wasmachine klaar
+description: >-
+  Onthoudt dat de wasmachine draait en stuurt een melding als het
+  vermogen daarna 5 minuten laag blijft.
+mode: queued
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.stekker_wasmachine_vermogen
+    above: 10
+    for:
+      minutes: 2
+    id: gestart
+  - trigger: numeric_state
+    entity_id: sensor.stekker_wasmachine_vermogen
+    below: 5
+    for:
+      minutes: 5
+    id: klaar
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: gestart
+        sequence:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.wasmachine_draait
+      - conditions:
+          - condition: trigger
+            id: klaar
+          - condition: state
+            entity_id: input_boolean.wasmachine_draait
+            state: "on"
+        sequence:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.wasmachine_draait
+          - action: notify.mobile_app_telefoon
+            data:
+              title: Wasmachine
+              message: De was is klaar.

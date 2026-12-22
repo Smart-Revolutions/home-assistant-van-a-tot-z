@@ -1,0 +1,80 @@
+# Smart Revolutions - Home Assistant van A tot Z
+# Labproject 8: Nachtverbruik per week
+# Versie 0.6 (22-12-2026), Home Assistant 2026.12. Teststatus: zie TESTSTATUS.md
+# Fictieve entiteit-ID's: vervang ze door die van jezelf.
+alias: Nachtverbruik bijhouden
+description: >-
+  Bewaart de meterstand om 01.00 uur, telt om 05.00 uur het verbruik op
+  en stuurt zondag om 09.00 uur het gemiddelde.
+mode: queued
+triggers:
+  - trigger: time
+    at: "01:00:00"
+    id: begin
+  - trigger: time
+    at: "05:00:00"
+    id: einde
+  - trigger: time
+    at: "09:00:00"
+    weekday: sun
+    id: rapport
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: begin
+        sequence:
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.nacht_beginstand
+            data:
+              value: "{{ states('sensor.meter_verbruik_totaal') | float(0) }}"
+      - conditions:
+          - condition: trigger
+            id: einde
+          - condition: template
+            value_template: >-
+              {{ has_value('sensor.meter_verbruik_totaal')
+                 and states('input_number.nacht_beginstand') | float(0) > 0
+                 and states('sensor.meter_verbruik_totaal') | float(0)
+                 >= states('input_number.nacht_beginstand') | float(0) }}
+        sequence:
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.nacht_weektotaal
+            data:
+              value: >-
+                {{ states('input_number.nacht_weektotaal') | float(0)
+                   + states('sensor.meter_verbruik_totaal') | float(0)
+                   - states('input_number.nacht_beginstand') | float(0) }}
+          - action: counter.increment
+            target:
+              entity_id: counter.nachten_gemeten
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.nacht_beginstand
+            data:
+              value: 0
+      - conditions:
+          - condition: trigger
+            id: rapport
+          - condition: template
+            value_template: "{{ states('counter.nachten_gemeten') | int(0) > 0 }}"
+        sequence:
+          - variables:
+              nachten: "{{ states('counter.nachten_gemeten') | int }}"
+              totaal: "{{ states('input_number.nacht_weektotaal') | float }}"
+          - action: notify.mobile_app_telefoon
+            data:
+              title: Nachtverbruik
+              message: >-
+                Gemiddeld {{ (totaal / nachten / 4 * 1000) | round(0) }} watt
+                tussen 1 en 5 uur, gemeten over {{ nachten }} nachten.
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.nacht_weektotaal
+            data:
+              value: 0
+          - action: counter.reset
+            target:
+              entity_id: counter.nachten_gemeten

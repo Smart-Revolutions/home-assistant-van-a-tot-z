@@ -1,0 +1,23 @@
+# Smart Revolutions - Home Assistant van A tot Z
+# Hoofdstuk 17: Iedereen weg
+# Versie 0.6 (22-12-2026), Home Assistant 2026.12. Teststatus: zie TESTSTATUS.md
+# Fictieve entiteit-ID's: vervang ze door die van jezelf.
+alias: Iedereen weg
+description: >-
+  Zet alles met het label Uit bij vertrek uit als er 10 minuten niemand
+  thuis is en er geen gasten zijn.
+mode: single
+triggers:
+  - trigger: numeric_state
+    entity_id: zone.home
+    below: 1
+    for:
+      minutes: 10
+conditions:
+  - condition: state
+    entity_id: input_boolean.gasten
+    state: "off"
+actions:
+  - action: homeassistant.turn_off
+    target:
+      label_id: uit_bij_vertrek

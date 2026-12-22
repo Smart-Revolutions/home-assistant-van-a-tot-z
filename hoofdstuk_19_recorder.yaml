@@ -1,0 +1,9 @@
+# Smart Revolutions - Home Assistant van A tot Z
+# Hoofdstuk 19: Geschiedenis korter bewaren (configuration.yaml)
+# Versie 0.6 (22-12-2026), Home Assistant 2026.12. Teststatus: zie TESTSTATUS.md
+# Fictieve entiteit-ID's: vervang ze door die van jezelf.
+recorder:
+  purge_keep_days: 7
+  exclude:
+    entities:
+      - binary_sensor.beweging_gang

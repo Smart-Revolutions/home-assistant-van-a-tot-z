@@ -1,0 +1,12 @@
+# Smart Revolutions - Home Assistant van A tot Z
+# Hoofdstuk 14: Tel wat er openstaat (configuration.yaml)
+# Versie 0.6 (22-12-2026), Home Assistant 2026.12. Teststatus: zie TESTSTATUS.md
+# Fictieve entiteit-ID's: vervang ze door die van jezelf.
+template:
+  - sensor:
+      - name: Aantal open
+        unique_id: aantal_open
+        icon: mdi:window-open
+        state: >-
+          {{ ['binary_sensor.voordeur', 'binary_sensor.raam_slaapkamer']
+             | select('is_state', 'on') | list | count }}

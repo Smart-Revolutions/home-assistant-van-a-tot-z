@@ -1,0 +1,25 @@
+# Smart Revolutions - Home Assistant van A tot Z
+# Labproject 10: Sensoren voor het gezondheidsdashboard (configuration.yaml)
+# Versie 0.6 (22-12-2026), Home Assistant 2026.12. Teststatus: zie TESTSTATUS.md
+# Fictieve entiteit-ID's: vervang ze door die van jezelf.
+template:
+  - sensor:
+      - name: Kritieke sensoren stil
+        unique_id: kritieke_sensoren_stil
+        icon: mdi:lan-disconnect
+        state: >-
+          {{ label_entities('kritiek')
+             | select('is_state', ['unavailable', 'unknown'])
+             | list | count }}
+      - name: Batterijen bijna leeg
+        unique_id: batterijen_bijna_leeg
+        icon: mdi:battery-alert
+        state: >-
+          {{ states.sensor
+             | selectattr('attributes.device_class', 'defined')
+             | selectattr('attributes.device_class', 'eq', 'battery')
+             | map(attribute='state')
+             | select('is_number')
+             | map('float')
+             | select('lt', 20)
+             | list | count }}

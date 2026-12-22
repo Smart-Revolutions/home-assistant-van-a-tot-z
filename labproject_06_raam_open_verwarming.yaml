@@ -1,0 +1,65 @@
+# Smart Revolutions - Home Assistant van A tot Z
+# Labproject 6: Raam open, verwarming omlaag
+# Versie 0.6 (22-12-2026), Home Assistant 2026.12. Teststatus: zie TESTSTATUS.md
+# Fictieve entiteit-ID's: vervang ze door die van jezelf.
+alias: Raam open, verwarming omlaag
+description: >-
+  Onthoudt de ingestelde temperatuur, zet de thermostaat op 15 graden
+  zolang het raam openstaat en herstelt daarna de oude stand.
+mode: queued
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.raam_slaapkamer
+    to: "on"
+    for:
+      minutes: 2
+    id: open
+  - trigger: state
+    entity_id: binary_sensor.raam_slaapkamer
+    to: "off"
+    for:
+      minutes: 1
+    id: dicht
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: open
+          - condition: state
+            entity_id: input_boolean.raampauze_slaapkamer
+            state: "off"
+          - condition: template
+            value_template: >-
+              {{ state_attr('climate.slaapkamer', 'temperature')
+                 | float(0) > 15 }}
+        sequence:
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.oude_temperatuur_slaapkamer
+            data:
+              value: "{{ state_attr('climate.slaapkamer', 'temperature') }}"
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.raampauze_slaapkamer
+          - action: climate.set_temperature
+            target:
+              entity_id: climate.slaapkamer
+            data:
+              temperature: 15
+      - conditions:
+          - condition: trigger
+            id: dicht
+          - condition: state
+            entity_id: input_boolean.raampauze_slaapkamer
+            state: "on"
+        sequence:
+          - action: climate.set_temperature
+            target:
+              entity_id: climate.slaapkamer
+            data:
+              temperature: >-
+                {{ states('input_number.oude_temperatuur_slaapkamer')
+                   | float(18) }}
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.raampauze_slaapkamer
