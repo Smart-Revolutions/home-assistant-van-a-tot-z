@@ -51,3 +51,7 @@ De namen van de back-upentiteiten hangen af van de taal van je installatie. Nede
 - Zet nooit wachtwoorden, tokens of je adres in een bestand dat je deelt.
 
 © Smart Revolutions Publishing · [smartrevolutions.nl](https://smartrevolutions.nl)
+
+## Licentie
+
+De voorbeeldcode valt onder de [MIT-licentie](LICENSE): je mag haar vrij gebruiken en aanpassen, zolang de copyrightvermelding erbij blijft. De tekst van het boek valt hier niet onder.
